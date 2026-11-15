@@ -40,17 +40,29 @@ INSERT IGNORE INTO sys_user (id, username, password, real_name, role_id, franchi
 
 -- 商品种子：stock_qty 为 NULL 表示无限库存
 INSERT IGNORE INTO material (id, code, name, spec, unit, category, base_sale_price, direct_price, cost_price, warn_min_qty, stock_qty, image_url) VALUES
-  (1, 'M0001', '草本精油·舒络', '30ml/瓶', '瓶', '护理耗材', 128.00, 158.00, 60.00, 10.00, NULL,
-   'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?image_size=square&prompt=amber%20glass%20essential%20oil%20bottle%20with%20fresh%20herbs%20spa%20product%20photography%20white%20background'),
+  (1, 'M0001', '精油·金',     '30ml/瓶', '瓶', '护理耗材', 128.00, 158.00, 60.00, 10.00, NULL,
+   'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?image_size=square&prompt=essential%20oil%20bottle%20with%20golden%20label%20and%20gold%20cap%20luxury%20spa%20product%20white%20background'),
   (2, 'M0002', '艾灸贴',       '10片/盒', '盒', '护理耗材',  45.00,  58.00, 18.00, 20.00, 200.00,
    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?image_size=square&prompt=box%20of%20moxibustion%20patches%20wellness%20product%20packaging%20white%20background'),
   (3, 'M0003', '竹纤维毛巾',   '70×35cm', '条', '门店耗材',  22.00,  28.00,  9.00, 30.00, NULL,
    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?image_size=square&prompt=folded%20bamboo%20fiber%20spa%20towel%20beige%20white%20background'),
-  (4, 'M0004', '草本浴球',     '1个/袋',  '袋', '护理耗材',  36.00,  46.00, 14.00, 10.00,  50.00,
-   'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?image_size=square&prompt=herbal%20bath%20bomb%20ball%20in%20linen%20bag%20spa%20product%20white%20background');
+  (4, 'M0004', '精油·木',     '30ml/瓶', '瓶', '护理耗材', 128.00, 158.00, 60.00, 10.00, NULL,
+   'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?image_size=square&prompt=essential%20oil%20bottle%20with%20green%20label%20and%20fresh%20leaves%20herbal%20spa%20product%20white%20background'),
+  (5, 'M0005', '精油·水',     '30ml/瓶', '瓶', '护理耗材', 128.00, 158.00, 60.00, 10.00, NULL,
+   'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?image_size=square&prompt=essential%20oil%20bottle%20with%20blue%20label%20and%20water%20droplets%20spa%20product%20white%20background'),
+  (6, 'M0006', '精油·火',     '30ml/瓶', '瓶', '护理耗材', 128.00, 158.00, 60.00, 10.00, NULL,
+   'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?image_size=square&prompt=essential%20oil%20bottle%20with%20warm%20red%20label%20and%20amber%20glow%20spa%20product%20white%20background'),
+  (7, 'M0007', '精油·土',     '30ml/瓶', '瓶', '护理耗材', 128.00, 158.00, 60.00, 10.00, NULL,
+   'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?image_size=square&prompt=essential%20oil%20bottle%20with%20earthy%20brown%20label%20and%20clay%20tones%20spa%20product%20white%20background'),
+  (8, 'M0008', '美容短裤',     '均码',    '条', '门店耗材',  18.00,  22.00,  6.00, 20.00, NULL,
+   'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?image_size=square&prompt=folded%20black%20spa%20shorts%20disposable%20underwear%20packaging%20white%20background');
 
 INSERT IGNORE INTO material_level_price (material_id, level_code, sale_price) VALUES
   (1, 'GOLD', 118.00),
   (2, 'GOLD', 40.00),
   (3, 'GOLD', 20.00),
-  (4, 'GOLD', 32.00);
+  (4, 'GOLD', 118.00),
+  (5, 'GOLD', 118.00),
+  (6, 'GOLD', 118.00),
+  (7, 'GOLD', 118.00),
+  (8, 'GOLD', 18.00);
