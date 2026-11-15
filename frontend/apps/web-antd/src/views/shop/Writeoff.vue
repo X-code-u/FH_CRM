@@ -43,7 +43,7 @@ const packageColumns = [
   { title: '单位', dataIndex: 'unit', width: 70 },
   { title: '套餐数量', dataIndex: 'packageQty', width: 100 },
   { title: '是否选用', dataIndex: 'selected', width: 90 },
-  { title: '本次核销数量', dataIndex: 'qty', width: 150 },
+  { title: '本次核销数量', dataIndex: 'qty', width: 200 },
 ];
 
 async function loadPackages() {
@@ -83,8 +83,13 @@ function deductionItems() {
     .filter((i) => i.itemType === 'FIXED' || (i.selected && i.qty > 0))
     .map((i) => ({
       materialId: i.materialId,
-      qty: i.itemType === 'FIXED' ? i.packageQty : Number(i.qty),
+      qty: Number(i.qty),
     }));
+}
+
+/** 本次核销数量加减（最小 0.01） */
+function stepQty(record: WriteItem, delta: number) {
+  record.qty = Math.max(0.01, Number(record.qty ?? 0) + delta);
 }
 
 function confirmWriteoff() {
@@ -95,10 +100,7 @@ function confirmWriteoff() {
   const list = deductionItems();
   const summary = items.value
     .filter((i) => i.itemType === 'FIXED' || (i.selected && i.qty > 0))
-    .map(
-      (i) =>
-        `${i.materialName} × ${i.itemType === 'FIXED' ? i.packageQty : Number(i.qty)}${i.unit ?? ''}`,
-    )
+    .map((i) => `${i.materialName} × ${Number(i.qty)}${i.unit ?? ''}`)
     .join('、');
   Modal.confirm({
     title: '确认核销',
@@ -237,14 +239,29 @@ onMounted(async () => {
             />
           </template>
           <template v-else-if="column.dataIndex === 'qty'">
-            <a-input-number
-              v-if="record.itemType === 'OPTIONAL'"
-              v-model:value="record.qty"
-              :min="0.01"
-              :disabled="!record.selected"
-              style="width: 100%"
-            />
-            <span v-else>{{ record.packageQty }}（固定）</span>
+            <div class="qty-stepper">
+              <a-button
+                size="small"
+                :disabled="!record.selected"
+                @click="stepQty(record, -1)"
+              >
+                −
+              </a-button>
+              <a-input-number
+                v-model:value="record.qty"
+                :min="0.01"
+                :controls="false"
+                :disabled="!record.selected"
+                class="qty-input"
+              />
+              <a-button
+                size="small"
+                :disabled="!record.selected"
+                @click="stepQty(record, 1)"
+              >
+                +
+              </a-button>
+            </div>
           </template>
         </template>
       </a-table>
@@ -296,3 +313,15 @@ onMounted(async () => {
     </a-card>
   </Page>
 </template>
+
+<style scoped>
+.qty-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qty-input {
+  width: 72px;
+}
+</style>
