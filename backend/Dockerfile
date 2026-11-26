@@ -2,6 +2,9 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
 
+# 云端构建机内存有限，限制 Maven 堆避免 OOM
+ENV MAVEN_OPTS="-Xmx700m -XX:MaxMetaspaceSize=256m"
+
 # 使用国内镜像源，避免云端构建时拉取依赖超时
 RUN mkdir -p /root/.m2 && printf '%s\n' \
     '<settings>' \
