@@ -25,6 +25,9 @@ export const overridesPreferences = defineOverridesPreferences({
   copyright: {
     enable: false,
   },
+  theme: {
+    mode: 'light',
+  },
   logo: {
     source: '/logo.png',
     sourceDark: '/logo.png',

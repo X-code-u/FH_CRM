@@ -3,9 +3,19 @@ server:
   servlet:
     context-path: /api/v1
 
+app:
+  upload:
+    # 发票等凭证文件存储目录（MinIO 接入前的本地占位）
+    dir: ${UPLOAD_DIR:./uploads}
+
 spring:
   application:
     name: fangu-middle
+  servlet:
+    multipart:
+      # 报销发票上传：单文件 10MB、单次请求 50MB
+      max-file-size: 10MB
+      max-request-size: 50MB
   profiles:
     active: dev
   jackson:
@@ -49,7 +59,7 @@ spring:
     activate:
       on-profile: prod
   datasource:
-    url: jdbc:mysql://${MYSQL_HOST:mysql}:${MYSQL_PORT:3306}/${MYSQL_DB:fangu}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&useSSL=false&rewriteBatchedStatements=true
+    url: jdbc:mysql://${MYSQL_HOST:mysql}:${MYSQL_PORT:3306}/${MYSQL_DB:fangu}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&sslMode=${MYSQL_SSL_MODE:DISABLED}&rewriteBatchedStatements=true
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${MYSQL_USER:fangu}
     password: ${MYSQL_PASSWORD:fangu123}

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>方壶美业 · 门店会员卡（开卡）产品方案 V1.0</title>
+<style>
+  :root {
+    --ink: #1f2328;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --bg: #f7f7f5;
+    --card: #ffffff;
+    --brand: #c2410c;
+    --brand-soft: #fff4ec;
+    --ok: #15803d;
+    --ok-soft: #ecfdf3;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --info: #1d4ed8;
+    --info-soft: #eff6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    font-size: 15px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; }
+  header.hero {
+    background: linear-gradient(135deg, #2b1a12 0%, #5a2a12 55%, #8a3b14 100%);
+    color: #fff; border-radius: 20px; padding: 40px 44px; margin-bottom: 28px;
+  }
+  header.hero .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; opacity: .75; }
+  header.hero h1 { font-size: 32px; line-height: 1.3; margin: 10px 0 8px; }
+  header.hero p { margin: 0; opacity: .85; max-width: 720px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; font-size: 13px; opacity: .9; }
+  nav.toc {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 22px; margin-bottom: 26px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px;
+  }
+  nav.toc a { color: var(--brand); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  section.card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 28px 32px; margin-bottom: 22px;
+  }
+  h2 { font-size: 22px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 24px 0 8px; }
+  h4 { font-size: 15px; margin: 16px 0 6px; color: var(--brand); }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0 8px 20px; padding: 0; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: #fafafa; font-weight: 600; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: #fafafa; }
+  .tag.p0 { color: var(--ok); background: var(--ok-soft); border-color: #bbf7d0; }
+  .tag.p1 { color: var(--info); background: var(--info-soft); border-color: #bfdbfe; }
+  .tag.tbd { color: var(--warn); background: var(--warn-soft); border-color: #fde68a; }
+  .callout { border-radius: 12px; padding: 14px 18px; margin: 14px 0; font-size: 14px; }
+  .callout.assume { background: var(--warn-soft); border: 1px solid #fde68a; }
+  .callout.rule { background: var(--brand-soft); border: 1px solid #fed7aa; }
+  .callout.info { background: var(--info-soft); border: 1px solid #bfdbfe; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 820px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  .mini { background: #fafaf8; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .mini h5 { margin: 0 0 6px; font-size: 14px; color: var(--brand); }
+  .mini p { margin: 0; font-size: 13px; color: var(--muted); }
+  /* 流程图 */
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0; }
+  .flow .node { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; font-size: 13px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  .flow .node.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .flow .node.soft { background: var(--brand-soft); border-color: #fed7aa; }
+  .flow .arrow { color: #9ca3af; }
+  /* 状态机 */
+  .states { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; font-size: 13px; }
+  .states .st { border-radius: 999px; padding: 3px 12px; border: 1px solid var(--line); background: #fff; }
+  .states .st.active { background: var(--ok-soft); border-color: #bbf7d0; color: var(--ok); }
+  .states .st.warn { background: var(--warn-soft); border-color: #fde68a; color: var(--warn); }
+  .states .st.off { background: #f3f4f6; color: var(--muted); }
+  /* 原型 */
+  .demo { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 16px 0; background: #fff; }
+  .demo-tabs { display: flex; border-bottom: 1px solid var(--line); background: #fafafa; }
+  .demo-tabs button {
+    flex: 1; border: 0; background: transparent; padding: 11px 8px; font-size: 13px; cursor: pointer; color: var(--muted);
+    border-bottom: 2px solid transparent; font-family: inherit;
+  }
+  .demo-tabs button.on { color: var(--brand); border-bottom-color: var(--brand); background: #fff; font-weight: 600; }
+  .demo-body { padding: 18px 20px; }
+  .demo-pane { display: none; }
+  .demo-pane.on { display: block; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .field { flex: 1 1 180px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px;
+    font-family: inherit; background: #fff; color: var(--ink);
+  }
+  .btn {
+    border: 1px solid var(--brand); background: var(--brand); color: #fff; border-radius: 8px;
+    padding: 8px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .btn.ghost { background: #fff; color: var(--brand); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .result { margin-top: 14px; border-radius: 10px; background: var(--ok-soft); border: 1px solid #bbf7d0; padding: 12px 14px; font-size: 13px; color: #14532d; display: none; }
+  .result.show { display: block; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 4px 10px; font-size: 13px; margin-top: 6px; }
+  .kv span:nth-child(odd) { color: var(--muted); }
+  .hint { font-size: 12px; color: var(--muted); }
+  .badge { font-size: 11px; border-radius: 4px; padding: 1px 6px; background: var(--brand-soft); color: var(--brand); }
+  .tbd { color: var(--warn); font-weight: 600; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Product Requirements · V1.0</div>
+    <h1>门店会员卡（开卡）业务方案</h1>
+    <p>面向传统 SPA 门店的开卡、储值、次卡、耗卡核销与提成闭环，并融入现有方壶美业加盟管控中台的门店端系统。</p>
+    <div class="meta">
+      <span>评审对象：产品 / 运营 / 研发</span>
+      <span>范围：门店端 + 总部管理</span>
+      <span>状态：核心规则已确认（2026-11-18）</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#bg">1. 背景与目标</a>
+    <a href="#scope">2. 范围</a>
+    <a href="#model">3. 产品模型</a>
+    <a href="#fr">4. 功能需求</a>
+    <a href="#fit">5. 与现有系统融合</a>
+    <a href="#rules">6. 共享规则</a>
+    <a href="#open">7. 已确认决策</a>
+  </nav>
+
+  <section class="card" id="bg">
+    <h2>1. 背景与目标</h2>
+    <p>传统 SPA 门店的主要营收不是单次服务，而是<strong>会员卡</strong>：顾客先开卡（储值或买次卡），后续到店按次耗卡。当前门店端系统已覆盖采购、库存、套餐核销、员工与财务报销，但<strong>没有顾客、会员卡和储值资金这条主线</strong>，导致：</p>
+    <ul>
+      <li>开卡收的钱无系统记录，储值余额只能靠纸质本或 Excel，容易对不上账；</li>
+      <li>耗卡次数无法追踪，飞单、超次使用、卡过期纠纷无法举证；</li>
+      <li>开卡与耗卡的员工提成靠手工统计，口径不统一；</li>
+      <li>现有「核销」只扣库存、不算顾客权益，无法回答“这张卡还剩几次”。</li>
+    </ul>
+    <p><strong>产品决策：</strong>在门店端新增「会员管理」主线，把“顾客—会员卡—耗卡核销—提成—资金”串成一个闭环，并复用现有核销的幂等、事务与库存扣减能力。</p>
+    <p><strong>可观察的结果：</strong>店长能在系统内完成开卡收银、充值、耗卡核销、退卡申请，并随时查到任一会员的卡余额/剩余次数与全部流水；总部能看到各门店会员卡销售、耗卡与储值余额。</p>
+  </section>
+
+  <section class="card" id="scope">
+    <h2>2. 范围</h2>
+    <h3>2.1 P0（本期必须完成的最小闭环）</h3>
+    <table>
+      <tr><th>能力</th><th>说明</th><th>完成标志</th></tr>
+      <tr><td>会员档案</td><td>手机号建档、查重、归属门店、归属美容师</td><td>开卡前可查到唯一会员</td></tr>
+      <tr><td>卡项目录</td><td>总部维护可售卡项（储值卡 / 次卡 / 疗程卡）</td><td>门店开卡时可选到卡项</td></tr>
+      <tr><td>开卡与充值</td><td>线下收款登记、赠送金额/次数、生成卡号与流水</td><td>开卡成功并生成会员卡</td></tr>
+      <tr><td>耗卡核销</td><td>扣次或扣余额，联动现有核销与库存扣减</td><td>核销后剩余次数/余额正确变化</td></tr>
+      <tr><td>会员卡台账</td><td>卡列表、卡详情、每一笔充值/消费/退款流水</td><td>可逐笔追溯</td></tr>
+      <tr><td>退卡 / 转赠</td><td>退卡提交总部审批；卡转赠他人（门店内）</td><td>审批通过后余额/次数退回或转移</td></tr>
+      <tr><td>员工提成</td><td>开卡提成 + 耗卡提成，月度汇总</td><td>店长可查看当月提成明细</td></tr>
+      <tr><td>门店报表</td><td>会员卡销售、耗卡、储值余额（负债）</td><td>数据大盘可见</td></tr>
+    </table>
+    <h3>2.2 P1（本期不做，但预留）</h3>
+    <ul>
+      <li>预约排班、到店提醒、到期/沉睡会员触达；</li>
+      <li>跨店通卡（本期默认仅限开卡门店使用）；</li>
+      <li>线上支付对接、电子合同与电子签名；</li>
+      <li>C 端小程序 / 会员自助查卡。</li>
+    </ul>
+    <h3>2.3 明确不做</h3>
+    <p>税控开票、储值理财化、积分商城、跨品牌通用卡。</p>
+  </section>
+
+  <section class="card" id="model">
+    <h2>3. 产品模型</h2>
+    <p>一句话理解：<strong>顾客开卡 → 卡里有钱或次数 → 到店耗卡时同时消耗权益（次数/余额）与商品库存 → 产生开卡与耗卡提成</strong>。</p>
+    <div class="flow">
+      <div class="node primary">会员建档</div><span class="arrow">→</span>
+      <div class="node">开卡 / 充值</div><span class="arrow">→</span>
+      <div class="node soft">会员卡（余额或次数）</div><span class="arrow">→</span>
+      <div class="node">到店耗卡核销</div><span class="arrow">→</span>
+      <div class="node">扣次 / 扣余额 + 扣库存</div><span class="arrow">→</span>
+      <div class="node">提成与对账</div>
+    </div>
+    <div class="grid3">
+      <div class="mini">
+        <h5>储值卡</h5>
+        <p>先充值本金（可含赠送额），消费按服务项目价格扣余额。余额属于门店预收款（负债），消费后才计营收。</p>
+      </div>
+      <div class="mini">
+        <h5>次卡</h5>
+        <p>一次购买 N 次某服务项目，耗卡扣 1 次。有有效期，过期可申请延期（需店长操作并留痕）。</p>
+      </div>
+      <div class="mini">
+        <h5>疗程卡</h5>
+        <p>组合多个项目/次数，可绑定现有「套餐」消耗固定商品（毛巾、短裤、精油等），核销时联动库存。</p>
+      </div>
+    </div>
+    <h3>3.1 核心对象</h3>
+    <table>
+      <tr><th>对象</th><th>关键内容</th><th>归属</th></tr>
+      <tr><td>会员（顾客）</td><td>姓名、手机号、性别、生日、来源渠道、归属美容师、备注</td><td>开卡门店；总部可见全量</td></tr>
+      <tr><td>卡项</td><td>名称、类型、售价、次数/面值、赠送规则、有效期、适用项目</td><td>总部维护模板，门店可售</td></tr>
+      <tr><td>会员卡</td><td>卡号、卡项快照、余额、剩余次数、有效期、状态、开卡门店/销售人</td><td>门店</td></tr>
+      <tr><td>卡流水</td><td>开卡、充值、消费、退款、转赠、延期、调整</td><td>门店，逐笔不可删</td></tr>
+      <tr><td>耗卡单</td><td>会员卡、服务项目、美容师、扣次/扣金额、消耗商品</td><td>门店，复用核销单能力</td></tr>
+      <tr><td>提成记录</td><td>开卡/耗卡、员工、基数、比例、金额、结算月份</td><td>门店，月度汇总</td></tr>
+    </table>
+    <div class="callout rule">
+      <strong>与现有「套餐」的区别：</strong>套餐 = 一次服务要用的商品组合（用于核销扣库存）；卡项 = 卖给顾客的权益（用于扣次/扣余额）。疗程卡可绑定套餐，实现“扣次 + 扣库存”一次完成。
+    </div>
+  </section>
+
+  <section class="card" id="fr">
+    <h2>4. 功能需求</h2>
+
+    <h3>FR-01 会员档案 <span class="tag p0">P0</span></h3>
+    <p><strong>目的：</strong>保证一个顾客在本品牌内只有一份档案，卡与消费都挂在会员名下。</p>
+    <ul>
+      <li><strong>触发：</strong>店长在「会员管理 → 会员档案」新建，或在开卡收银台输入手机号时自动带出。</li>
+      <li><strong>规则：</strong>手机号全局唯一；重复建档时提示并跳转已有会员；归属门店取当前登录门店，不可手改；归属美容师可改。</li>
+      <li><strong>字段：</strong>姓名（必填）、手机号（必填、11 位）、性别、生日、来源（自然进店 / 老客转介绍 / 线上 / 其他）、备注。</li>
+      <li><strong>结果：</strong>生成会员号，记录建档人与时间。</li>
+      <li><strong>权限：</strong>门店只见本店会员；总部可见全量；加盟商可见名下门店会员。</li>
+      <li><strong>异常：</strong>手机号格式错误、重复建档、门店未绑定账号时给出明确提示，不写半成品数据。</li>
+    </ul>
+
+    <h3>FR-02 卡项目录 <span class="tag p0">P0</span></h3>
+    <p><strong>目的：</strong>总部统一卡项与定价，避免门店各自乱设卡、乱承诺。</p>
+    <ul>
+      <li><strong>触发：</strong>总部在「会员卡管理 → 卡项目录」新增卡项，门店在开卡收银台选择。</li>
+      <li><strong>规则：</strong>卡项包含类型、售价、面值/次数、赠送、有效期（月）、适用服务项目；卡项一旦产生开卡记录，内容不可改，只能停用后新建（保证历史卡快照不回溯）。</li>
+      <li><strong>结果：</strong>卡项上架/停用状态；门店只能看到上架且适用于本店的卡项。</li>
+      <li><strong>权限：</strong>总部维护；门店只读。</li>
+      <li><strong>异常：</strong>停用卡项不可开卡；已开卡不受下架影响。</li>
+    </ul>
+
+    <h3>FR-03 开卡与充值 <span class="tag p0">P0</span></h3>
+    <p><strong>目的：</strong>把线下收的钱变成系统内可追溯的会员卡权益。</p>
+    <ul>
+      <li><strong>触发：</strong>店长在「会员管理 → 开卡收银」选择会员与卡项，登记收款后提交。</li>
+      <li><strong>规则：</strong>储值卡生成余额 = 本金 + 赠送额；次卡生成剩余次数 = 购买次数 + 赠送次数；卡号全局唯一；售价按卡项固定，不允许门店改价；支付方式仅登记（现金 / 微信 / 支付宝 / 银行卡 / 对公 / 其他），不与支付渠道直连。</li>
+      <li><strong>结果：</strong>生成会员卡与开卡流水，卡状态为「生效」；同时生成开卡提成记录。</li>
+      <li><strong>字段：</strong>会员、卡项、售价、实收金额、赠送额/次数、支付方式、销售人（默认当前店长）、美容师（可指定）、备注。</li>
+      <li><strong>权限：</strong>店长可开卡；美容师无账号，不操作系统。</li>
+      <li><strong>异常：</strong>实收金额与售价不一致时必须填写原因（如活动折扣），否则不允许提交；重复提交以幂等号拦截。</li>
+    </ul>
+
+    <h3>FR-04 耗卡核销 <span class="tag p0">P0</span></h3>
+    <p><strong>目的：</strong>顾客到店做项目时，扣掉卡权益并同步扣商品库存。</p>
+    <ul>
+      <li><strong>触发：</strong>店长在「库存管理 → 核销管理」新建核销时，选择「会员卡核销」并指定会员卡。</li>
+      <li><strong>规则：</strong>次卡按项目扣 1 次，项目不在卡适用范围内则拦截；储值卡按服务项目门店价扣余额，余额不足时提示并可改为现金单；疗程卡按绑定套餐扣次并扣商品；核销必须选择美容师（复用现有美容师下拉）。</li>
+      <li><strong>结果：</strong>会员卡余额/次数实时减少；生成耗卡流水与库存流水；生成耗卡提成记录。</li>
+      <li><strong>权限：</strong>门店操作；总部只读。</li>
+      <li><strong>异常：</strong>余额不足、次数为 0、卡已过期/冻结、库存不足时整单回滚（沿用现有事务与原子扣减）；重复提交由幂等号拦截。</li>
+    </ul>
+
+    <h3>FR-05 退卡与转赠 <span class="tag p0">P0</span></h3>
+    <p><strong>目的：</strong>处理顾客退卡、转给家人朋友等高频现实诉求，同时防止飞单。</p>
+    <ul>
+      <li><strong>触发：</strong>店长在会员卡详情发起「退卡申请」或「转赠」。</li>
+      <li><strong>规则：</strong>退卡按未消费本金计算退款，赠送部分不退；次卡按未使用次数折算；提交后卡状态变为「冻结」，总部财务审批通过后卡「注销」并生成退款流水，驳回则恢复「生效」；转赠需填写接收人手机号，原卡次数/余额整体转移，生成转赠流水。</li>
+      <li><strong>结果：</strong>审批全程留痕；退款金额、原因、操作人可查。</li>
+      <li><strong>权限：</strong>门店提交；总部 HQ_ADMIN / HQ_FIN 审批。</li>
+      <li><strong>异常：</strong>审批中不可再消费；已注销卡不可再操作；金额计算规则见第 6 节。</li>
+    </ul>
+
+    <h3>FR-06 员工提成 <span class="tag p0">P0</span></h3>
+    <p><strong>目的：</strong>让开卡和耗卡有人跟，提成口径统一。</p>
+    <ul>
+      <li><strong>触发：</strong>开卡、耗卡成功后自动生成。</li>
+      <li><strong>规则：</strong>开卡提成按卡项配置比例 × 实收本金（赠送额不计提成）；耗卡提成按服务项目配置比例 × 耗卡金额（次卡按单次折算价）；退货/退卡时冲回对应提成。</li>
+      <li><strong>结果：</strong>按自然月汇总到美容师/销售人，门店可查看明细，总部可查看汇总。</li>
+      <li><strong>权限：</strong>门店查看本店；总部查看全量；不自动打款，线下发放。</li>
+    </ul>
+
+    <h3>FR-07 报表与数据大盘 <span class="tag p0">P0</span></h3>
+    <ul>
+      <li>门店：开卡金额、耗卡金额、储值余额、次卡剩余次数、退卡金额，支持按今日/本周/本月/本年。</li>
+      <li>总部：各门店会员卡销售排行、耗卡排行、储值余额（预收款负债）总览。</li>
+      <li>规则：储值余额计入负债，耗卡时才计门店营收 <span class="tag tbd">产品判断</span></li>
+    </ul>
+
+    <h3>4.1 原型（可交互）</h3>
+    <p class="hint">下方为开卡收银与耗卡核销的关键交互示意，仅用于评审确认业务规则，非最终视觉。</p>
+    <div class="demo">
+      <div class="demo-tabs">
+        <button class="on" data-tab="open">开卡收银</button>
+        <button data-tab="use">耗卡核销</button>
+      </div>
+      <div class="demo-body">
+        <div class="demo-pane on" id="pane-open">
+          <div class="form-row">
+            <div class="field"><label>会员手机号</label><input id="m-phone" placeholder="输入 11 位手机号" value="13800001234" /></div>
+            <div class="field"><label>会员姓名</label><input id="m-name" placeholder="自动带出或填写" value="王女士" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>卡项</label>
+              <select id="m-card">
+                <option value="stored">储值卡 · 充 5000 赠 800</option>
+                <option value="times10">次卡 · 精油SPA 10 次</option>
+                <option value="course6">疗程卡 · 肩颈调理 6 次（含精油）</option>
+              </select>
+            </div>
+            <div class="field"><label>实收金额（元）</label><input id="m-pay" type="number" value="5000" /></div>
+            <div class="field">
+              <label>支付方式</label>
+              <select id="m-method"><option>微信</option><option>支付宝</option><option>现金</option><option>银行卡</option></select>
+            </div>
+          </div>
+          <button class="btn" id="btn-open">确认开卡</button>
+          <div class="result" id="r-open"></div>
+        </div>
+        <div class="demo-pane" id="pane-use">
+          <div class="form-row">
+            <div class="field">
+              <label>会员卡</label>
+              <select id="u-card">
+                <option value="a">王女士 · 储值卡 余额 ¥5,800</option>
+                <option value="b">李女士 · 精油SPA 10 次卡 剩余 8 次</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>服务项目</label>
+              <select id="u-item"><option>精油开背（¥398）</option><option>面部护理（¥268）</option></select>
+            </div>
+            <div class="field">
+              <label>美容师</label>
+              <select id="u-staff"><option>小雅</option><option>小敏</option><option>阿May</option></select>
+            </div>
+          </div>
+          <button class="btn" id="btn-use">确认核销</button>
+          <div class="result" id="r-use"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="fit">
+    <h2>5. 与现有门店端系统的融合</h2>
+    <p>原则：<strong>不新造一套平行体系</strong>，会员卡能力挂在现有模块上，复用已有的权限、幂等、库存与审计能力。</p>
+    <table>
+      <tr><th>现有模块</th><th>融合方式</th><th>改造量</th></tr>
+      <tr><td>库存管理 → 核销管理</td><td>核销单新增「会员卡核销」维度：选卡、扣次/扣余额；仍走现有幂等号、事务回滚与原子扣库存</td><td>中</td></tr>
+      <tr><td>库存管理 → 套餐管理</td><td>疗程卡可绑定套餐，核销时一次完成扣次 + 扣商品</td><td>小</td></tr>
+      <tr><td>人员管理</td><td>提成归属到现有美容师档案，不新增登录账号</td><td>小</td></tr>
+      <tr><td>数据大盘</td><td>新增会员卡销售、耗卡、储值余额卡片与排行</td><td>小</td></tr>
+      <tr><td>财务管理</td><td>开卡收款、退款进入门店收支流水口径；报销流程不变</td><td>小</td></tr>
+      <tr><td>总部端</td><td>新增「会员卡管理」：卡项目录、开卡记录、退卡审批、储值负债看板</td><td>中</td></tr>
+      <tr><td>组织 / 权限</td><td>沿用 @DataScope：门店看本店、加盟商看名下、总部看全量；退卡审批限 HQ_ADMIN / HQ_FIN</td><td>复用</td></tr>
+    </table>
+
+    <h3>5.1 菜单调整建议</h3>
+    <div class="grid2">
+      <div class="mini">
+        <h5>门店端</h5>
+        <p>新增一级菜单「会员管理」：会员档案 / 开卡收银 / 会员卡台账 / 卡消费记录；耗卡操作入口保留在「库存管理 → 核销管理」。</p>
+      </div>
+      <div class="mini">
+        <h5>总部端</h5>
+        <p>新增一级菜单「会员卡管理」：卡项目录 / 开卡记录 / 退卡审批 / 储值负债。</p>
+      </div>
+    </div>
+
+    <h3>5.2 关键状态</h3>
+    <div class="states">
+      <span class="st active">生效</span><span class="arrow">↔</span>
+      <span class="st warn">冻结（退卡审批中）</span><span class="arrow">→</span>
+      <span class="st off">已注销 / 已过期</span>
+    </div>
+    <p class="hint">开卡单、退卡单为“待审批 → 通过 / 驳回”，单据只流转不删除；所有金额变动均产生流水。</p>
+  </section>
+
+  <section class="card" id="rules">
+    <h2>6. 共享规则</h2>
+    <h3>6.1 金额与权益计算</h3>
+    <table>
+      <tr><th>场景</th><th>计算口径</th></tr>
+      <tr><td>储值卡余额</td><td>可用余额 = 本金 + 赠送 - 消费 - 已退本金</td></tr>
+      <tr><td>次卡剩余次数</td><td>剩余 = 购买次数 + 赠送次数 - 已耗次数</td></tr>
+      <tr><td>储值消费</td><td>按服务项目门店售价扣款；余额不足则拒绝，可转现金单</td></tr>
+      <tr><td>退卡金额</td><td>储值卡 = 未消费本金（赠送不退）；次卡 = 售价 ÷ 购买次数（不含赠送）× 未用次数，赠送次数优先扣减且不退款</td></tr>
+      <tr><td>提成</td><td>开卡 = 实收本金 × 卡项比例；耗卡 = 耗卡金额 × 项目比例；比例由总部统一配置，门店不可改；退款冲回</td></tr>
+      <tr><td>金额精度</td><td>统一两位小数，禁止浮点运算</td></tr>
+    </table>
+
+    <h3>6.2 权限矩阵</h3>
+    <table>
+      <tr><th>操作</th><th>店长 / 门店</th><th>加盟商</th><th>总部</th></tr>
+      <tr><td>会员建档、开卡、充值</td><td>✔ 本店</td><td>✔ 名下门店</td><td>—</td></tr>
+      <tr><td>耗卡核销</td><td>✔ 本店</td><td>✔ 名下门店</td><td>—</td></tr>
+      <tr><td>退卡申请</td><td>✔ 本店</td><td>✔ 名下门店</td><td>—</td></tr>
+      <tr><td>退卡审批</td><td>—</td><td>—</td><td>✔ HQ_ADMIN / HQ_FIN</td></tr>
+      <tr><td>卡项目录维护</td><td>只读</td><td>只读</td><td>✔</td></tr>
+      <tr><td>跨店消费</td><td>—</td><td>—</td><td>本期不允许</td></tr>
+    </table>
+
+    <h3>6.3 通用约束</h3>
+    <ul>
+      <li>所有开卡、充值、消费、退款、转赠、延期操作必须留痕（操作人、时间、前后值）；</li>
+      <li>单据不可删除，只能通过反向流水冲正；</li>
+      <li>开卡与核销均需二次确认 + 幂等号，防止重复提交；</li>
+      <li>卡项内容、价格一旦产生开卡记录即锁定快照，后续调价不回溯。</li>
+    </ul>
+    <div class="callout assume">
+      <strong>已确认：</strong>卡仅限开卡门店使用；卡项由总部统一定价，门店不可改价；次卡退款按“售价 ÷ 购买次数 × 未用次数”，赠送次数优先扣除且不退；提成比例由总部统一配置；储值做轻量预收款台账，月末余额快照，不做自动结转凭证。<br />
+      <strong>仍待确认：</strong>卡有效期默认 12 个月；会员手机号全局唯一。
+    </div>
+  </section>
+
+  <section class="card" id="open">
+    <h2>7. 已确认决策</h2>
+    <table>
+      <tr><th>#</th><th>问题</th><th>结论</th></tr>
+      <tr><td>1</td><td>会员卡能否跨店使用</td><td><strong>仅限开卡门店</strong>；后续如需，再加总部授权的跨店开关</td></tr>
+      <tr><td>2</td><td>卡项价格由谁定</td><td><strong>总部统一定价</strong>，门店不可改价</td></tr>
+      <tr><td>3</td><td>次卡退卡折算</td><td><strong>售价 ÷ 购买次数 × 未用次数</strong>，赠送次数优先扣除且不退款</td></tr>
+      <tr><td>4</td><td>提成比例配置</td><td><strong>总部统一配置</strong>在卡项 / 服务项目上，门店不可修改</td></tr>
+      <tr><td>5</td><td>储值财务处理深度</td><td><strong>轻量预收款台账</strong>：充值/消费/退款流水 + 月末余额快照，可导出，不做自动结转凭证</td></tr>
+    </table>
+    <h3>仍待确认</h3>
+    <ul>
+      <li>会员卡有效期是否统一为 12 个月（到期后是否允许店长延期、延期次数上限）；</li>
+      <li>会员手机号是否全品牌唯一（同一手机号能否在不同门店各建一份档案）。</li>
+    </ul>
+  </section>
+
+  <footer>方壶美业加盟管控中台 · 门店会员卡（开卡）产品方案 V1.0 · 核心规则已确认</footer>
+</div>
+
+<script>
+  // Tab 切换
+  document.querySelectorAll('.demo-tabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.demo-tabs button').forEach(function (b) { b.classList.remove('on'); });
+      document.querySelectorAll('.demo-pane').forEach(function (p) { p.classList.remove('on'); });
+      btn.classList.add('on');
+      document.getElementById('pane-' + btn.dataset.tab).classList.add('on');
+    });
+  });
+
+  // 开卡演示
+  var CARD_CONF = {
+    stored: { name: '储值卡（充5000赠800）', type: '储值卡', value: '余额 ¥5,800', price: 5000 },
+    times10: { name: '精油SPA 10 次卡', type: '次卡', value: '剩余 10 次', price: 3980 },
+    course6: { name: '肩颈调理 6 次疗程卡', type: '疗程卡', value: '剩余 6 次（含精油）', price: 2680 }
+  };
+  document.getElementById('btn-open').addEventListener('click', function () {
+    var phone = document.getElementById('m-phone').value.trim();
+    var name = document.getElementById('m-name').value.trim();
+    var key = document.getElementById('m-card').value;
+    var pay = Number(document.getElementById('m-pay').value);
+    var method = document.getElementById('m-method').value;
+    var box = document.getElementById('r-open');
+    if (!/^1\d{10}$/.test(phone)) { alert('请输入正确的 11 位手机号'); return; }
+    if (!name) { alert('请填写会员姓名'); return; }
+    if (!pay || pay <= 0) { alert('实收金额必须大于 0'); return; }
+    var conf = CARD_CONF[key];
+    if (pay !== conf.price) {
+      if (!confirm('实收金额与卡项售价不一致（售价 ¥' + conf.price + '），是否按折扣开卡？')) return;
+    }
+    var no = 'VIP' + Date.now().toString().slice(-8);
+    box.innerHTML =
+      '<strong>开卡成功</strong>' +
+      '<div class="kv">' +
+      '<span>卡号</span><span>' + no + '</span>' +
+      '<span>会员</span><span>' + name + '（' + phone + '）</span>' +
+      '<span>卡项</span><span>' + conf.name + '</span>' +
+      '<span>卡权益</span><span>' + conf.value + '</span>' +
+      '<span>实收</span><span>¥' + pay.toFixed(2) + ' · ' + method + '</span>' +
+      '<span>提成</span><span>已按卡项比例生成开卡提成（演示）</span>' +
+      '</div>';
+    box.classList.add('show');
+  });
+
+  // 核销演示
+  document.getElementById('btn-use').addEventListener('click', function () {
+    var card = document.getElementById('u-card').value;
+    var itemSel = document.getElementById('u-item');
+    var item = itemSel.value;
+    var price = item.indexOf('398') > -1 ? 398 : 268;
+    var staff = document.getElementById('u-staff').value;
+    var box = document.getElementById('r-use');
+    if (card === 'a') {
+      var rest = 5800 - price;
+      if (rest < 0) { alert('储值余额不足，无法核销'); return; }
+      box.innerHTML = '<strong>核销成功（储值卡）</strong><div class="kv">' +
+        '<span>服务项目</span><span>' + item + '</span>' +
+        '<span>美容师</span><span>' + staff + '</span>' +
+        '<span>扣款</span><span>¥' + price.toFixed(2) + '</span>' +
+        '<span>卡余额</span><span>¥' + rest.toFixed(2) + '（¥5,800 → ¥' + rest.toFixed(2) + '）</span>' +
+        '<span>库存</span><span>按套餐联动扣减商品（毛巾/精油等）</span>' +
+        '<span>提成</span><span>已生成耗卡提成（演示）</span></div>';
+    } else {
+      box.innerHTML = '<strong>核销成功（次卡）</strong><div class="kv">' +
+        '<span>服务项目</span><span>' + item + '</span>' +
+        '<span>美容师</span><span>' + staff + '</span>' +
+        '<span>扣次</span><span>1 次</span>' +
+        '<span>剩余次数</span><span>8 → 7 次</span>' +
+        '<span>库存</span><span>按套餐联动扣减商品（毛巾/精油等）</span>' +
+        '<span>提成</span><span>已生成耗卡提成（演示）</span></div>';
+    }
+    box.classList.add('show');
+  });
+</script>
+</body>
+</html>

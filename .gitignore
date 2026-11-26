@@ -13,3 +13,14 @@ backend/.flattened-pom.xml
 # 前端构建产物 / 依赖（frontend/.gitignore 已覆盖，此处兜底）
 node_modules/
 dist/
+
+# 本地凭证文件（发票上传）
+backend/uploads/
+uploads/
+
+# 截图与临时产物
+.screenshots/
+.trae-html-share-packages/
+
+# wrangler 本地缓存（含账号信息）
+deploy/cloudflare/.wrangler/

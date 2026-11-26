@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fanghu",
+  "main": "worker.js",
+  "compatibility_date": "2025-11-01",
+  // 前端静态产物（vben monorepo 构建输出）
+  "assets": {
+    "directory": "../../frontend/apps/web-antd/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  // 所有请求先经过 Worker：/api/* 反代到本地隧道，其余交给静态资源
+  "run_worker_first": true,
+  // 本地后端隧道地址（cloudflared quick tunnel），隧道重启后需替换为新地址并重新部署
+  "vars": {
+    "API_ORIGIN": "https://missed-spectrum-objective-kde.trycloudflare.com"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

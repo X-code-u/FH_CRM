@@ -7,6 +7,57 @@ const ALL = [...HQ, ...STORE_SIDE];
 const routes: RouteRecordRaw[] = [
   {
     meta: {
+      icon: 'lucide:calendar-clock',
+      order: 4,
+      title: '预约排班',
+      authority: ALL,
+    },
+    name: 'Appointment',
+    path: '/appointment',
+    redirect: '/appointment/calendar',
+    children: [
+      {
+        name: 'AppointmentCalendar',
+        path: 'calendar',
+        component: () => import('#/views/shop/appointment/Calendar.vue'),
+        meta: { icon: 'lucide:calendar-days', title: '预约日历', authority: ALL },
+      },
+      {
+        name: 'AppointmentList',
+        path: 'list',
+        component: () => import('#/views/shop/appointment/List.vue'),
+        meta: { icon: 'lucide:list', title: '预约列表', authority: ALL },
+      },
+      {
+        name: 'AppointmentSchedule',
+        path: 'schedule',
+        component: () => import('#/views/shop/appointment/Schedule.vue'),
+        meta: { icon: 'lucide:clock', title: '排班设置', authority: STORE_SIDE },
+      },
+      {
+        name: 'AppointmentResource',
+        path: 'resource',
+        component: () => import('#/views/shop/appointment/Resource.vue'),
+        meta: {
+          icon: 'lucide:door-open',
+          title: '资源设置',
+          authority: STORE_SIDE,
+        },
+      },
+      {
+        name: 'AppointmentOverview',
+        path: 'overview',
+        component: () => import('#/views/shop/appointment/Overview.vue'),
+        meta: {
+          icon: 'lucide:layout-dashboard',
+          title: '预约总览',
+          authority: ALL,
+        },
+      },
+    ],
+  },
+  {
+    meta: {
       icon: 'lucide:layers',
       order: 5,
       title: '套餐管理',
@@ -26,6 +77,73 @@ const routes: RouteRecordRaw[] = [
     name: 'Writeoff',
     path: '/writeoff',
     component: () => import('#/views/shop/Writeoff.vue'),
+  },
+  {
+    meta: {
+      icon: 'lucide:users',
+      order: 7,
+      title: '人员管理',
+      authority: STORE_SIDE,
+    },
+    name: 'Staff',
+    path: '/staff',
+    component: () => import('#/views/shop/Staff.vue'),
+  },
+  {
+    meta: {
+      icon: 'lucide:users',
+      order: 8,
+      title: '会员管理',
+      authority: ALL,
+    },
+    name: 'Member',
+    path: '/member',
+    redirect: '/member/list',
+    children: [
+      {
+        name: 'MemberList',
+        path: 'list',
+        component: () => import('#/views/member/List.vue'),
+        meta: { icon: 'lucide:contact', title: '会员档案', authority: ALL },
+      },
+      {
+        name: 'MemberOpen',
+        path: 'open',
+        component: () => import('#/views/member/Open.vue'),
+        meta: {
+          icon: 'lucide:credit-card',
+          title: '开卡收银',
+          authority: STORE_SIDE,
+        },
+      },
+      {
+        name: 'MemberCards',
+        path: 'cards',
+        component: () => import('#/views/member/Cards.vue'),
+        meta: { icon: 'lucide:wallet', title: '会员卡台账', authority: ALL },
+      },
+      {
+        name: 'MemberRefundAudit',
+        path: 'refund-audit',
+        component: () => import('#/views/member/RefundAudit.vue'),
+        meta: {
+          icon: 'lucide:clipboard-check',
+          title: '退卡审批',
+          authority: ['HQ_ADMIN', 'HQ_FIN'],
+        },
+      },
+    ],
+  },
+  {
+    meta: {
+      icon: 'lucide:layers',
+      order: 9,
+      title: '卡项目录',
+      authority: HQ,
+    },
+    name: 'CardProduct',
+    path: '/card-product',
+    component: () => import('#/views/member/CardProduct.vue'),
   },
   {
     meta: {
@@ -91,6 +209,22 @@ const routes: RouteRecordRaw[] = [
           icon: 'lucide:receipt-text',
           title: '订单管理',
           authority: STORE_SIDE,
+        },
+      },
+      {
+        name: 'FinanceReimburse',
+        path: 'reimburse',
+        component: () => import('#/views/finance/Reimburse.vue'),
+        meta: { icon: 'lucide:receipt', title: '报销', authority: STORE_SIDE },
+      },
+      {
+        name: 'FinanceReimburseAudit',
+        path: 'reimburse-audit',
+        component: () => import('#/views/finance/ReimburseAudit.vue'),
+        meta: {
+          icon: 'lucide:clipboard-check',
+          title: '报销审批',
+          authority: ['HQ_ADMIN', 'HQ_FIN'],
         },
       },
       {

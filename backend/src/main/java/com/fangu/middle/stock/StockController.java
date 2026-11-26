@@ -38,4 +38,24 @@ public class StockController {
         private String storeName;
         private String materialName;
     }
+
+    /** 出入库流水：采购入库 + 核销出库 */
+    @SaCheckRole(value = {"HQ_ADMIN", "HQ_OPS", "HQ_FIN", "STORE_OP"}, mode = SaMode.OR)
+    @DataScope
+    @GetMapping("/flow/page")
+    public R<PageResult<StockFlowVO>> flowPage(FlowQuery query) {
+        IPage<StockFlowVO> page = stockQueryMapper.selectFlowPage(
+                new Page<>(query.getPageNum(), query.getPageSize()), query);
+        return R.ok(PageResult.of(page));
+    }
+
+    @Data
+    public static class FlowQuery {
+        private long pageNum = 1;
+        private long pageSize = 10;
+        private Long storeId;
+        /** SALE_IN 采购入库 / WRITE_OFF 核销出库 */
+        private String flowType;
+        private String materialName;
+    }
 }

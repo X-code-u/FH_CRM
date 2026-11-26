@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { onMounted, reactive, ref } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
@@ -9,10 +10,14 @@ import {
   createWriteoffApi,
   getPackageDetailApi,
   getPackagePageApi,
+  getWriteoffDetailApi,
   getWriteoffPageApi,
   type PackageRow,
+  type WriteoffItemRow,
   type WriteoffRow,
 } from '#/api/pkg';
+import { getStaffPageApi } from '#/api/staff';
+import { getStockPageApi } from '#/api/shop';
 
 defineOptions({ name: 'ShopWriteoff' });
 
@@ -23,6 +28,7 @@ interface WriteItem {
   packageQty: number;
   qty: number;
   selected: boolean;
+  stock: number;
   spec?: string;
   unit?: string;
 }
@@ -30,11 +36,58 @@ interface WriteItem {
 // ---------- 核销操作 ----------
 const packages = ref<PackageRow[]>([]);
 const currentPackageId = ref<number>();
-const beautician = ref('');
+const beautician = ref<string>();
+const staffOptions = ref<{ label: string; value: string }[]>([]);
 const remark = ref('');
 const items = ref<WriteItem[]>([]);
 const packageLoading = ref(false);
 const submitting = ref(false);
+const modalOpen = ref(false);
+/** 由预约「去核销」跳转时的预约单 ID，核销成功后回写 */
+const presetAppointmentId = ref<number>();
+
+/** 美容师选项：来自人员管理（本店在职美容师） */
+async function loadStaff() {
+  const data = await getStaffPageApi({
+    pageNum: 1,
+    pageSize: 100,
+    roleType: 'BEAUTICIAN',
+    status: 'ENABLED',
+  });
+  staffOptions.value = data.records.map((s) => ({
+    label: s.staffName,
+    value: s.staffName,
+  }));
+}
+
+/** 本店当前库存，按商品 id 建索引 */
+const stockMap = ref<Record<number, number>>({});
+async function loadStock() {
+  const data = await getStockPageApi({ pageNum: 1, pageSize: 200 });
+  stockMap.value = Object.fromEntries(
+    data.records.map((r) => [r.materialId, Number(r.currentQty ?? 0)]),
+  );
+}
+
+function currentStock(materialId: number) {
+  return stockMap.value[materialId] ?? 0;
+}
+
+function openWriteoff() {
+  currentPackageId.value = undefined;
+  items.value = [];
+  beautician.value = undefined;
+  remark.value = '';
+  modalOpen.value = true;
+  loadStaff();
+  loadStock();
+}
+
+/** 手动新建核销：清理由预约跳转带入的预约单 ID，避免误关联 */
+function openManualWriteoff() {
+  presetAppointmentId.value = undefined;
+  openWriteoff();
+}
 
 const packageColumns = [
   { title: '消耗类型', dataIndex: 'itemType', width: 100 },
@@ -44,6 +97,7 @@ const packageColumns = [
   { title: '套餐数量', dataIndex: 'packageQty', width: 100 },
   { title: '是否选用', dataIndex: 'selected', width: 90 },
   { title: '本次核销数量', dataIndex: 'qty', width: 200 },
+  { title: '当前库存', dataIndex: 'stock', width: 110 },
 ];
 
 async function loadPackages() {
@@ -54,11 +108,14 @@ async function loadPackages() {
 async function onPackageChange() {
   items.value = [];
   remark.value = '';
-  beautician.value = '';
+  beautician.value = undefined;
   if (!currentPackageId.value) return;
   packageLoading.value = true;
   try {
-    const detail = await getPackageDetailApi(currentPackageId.value);
+    const [detail] = await Promise.all([
+      getPackageDetailApi(currentPackageId.value),
+      loadStock(),
+    ]);
     items.value = detail.items.map((i) => {
       const fixed = i.itemType !== 'OPTIONAL';
       return {
@@ -70,6 +127,7 @@ async function onPackageChange() {
         packageQty: Number(i.qty ?? 0),
         qty: Number(i.qty ?? 0),
         selected: fixed,
+        stock: currentStock(i.materialId),
       };
     });
   } finally {
@@ -97,6 +155,10 @@ function confirmWriteoff() {
     message.warning('请先选择套餐');
     return;
   }
+  if (!beautician.value) {
+    message.warning('请选择美容师');
+    return;
+  }
   const list = deductionItems();
   const summary = items.value
     .filter((i) => i.itemType === 'FIXED' || (i.selected && i.qty > 0))
@@ -113,17 +175,24 @@ function confirmWriteoff() {
       submitting.value = true;
       try {
         await createWriteoffApi({
+          appointmentId: presetAppointmentId.value,
           packageId: currentPackageId.value!,
           requestNo: `HX-${currentPackageId.value}-${Date.now()}`,
           beautician: beautician.value || undefined,
           remark: remark.value || undefined,
           items: list,
         });
-        message.success('核销成功，库存已扣减');
+        message.success(
+          presetAppointmentId.value
+            ? '核销成功，库存已扣减，并已回写预约单'
+            : '核销成功，库存已扣减',
+        );
+        modalOpen.value = false;
         currentPackageId.value = undefined;
         items.value = [];
-        beautician.value = '';
+        beautician.value = undefined;
         remark.value = '';
+        presetAppointmentId.value = undefined;
         loadRecords();
       } finally {
         submitting.value = false;
@@ -147,7 +216,33 @@ const recordColumns = [
   { title: '扣减总量', dataIndex: 'totalQty', width: 100 },
   { title: '备注', dataIndex: 'remark' },
   { title: '核销时间', dataIndex: 'createdAt', width: 160 },
+  { title: '操作', dataIndex: 'action', width: 90, fixed: 'right' as const },
 ];
+
+// ---------- 核销详情 ----------
+const detailOpen = ref(false);
+const detailLoading = ref(false);
+const detail = ref<null | { items: WriteoffItemRow[]; writeoff: WriteoffRow }>(null);
+const detailRow = ref<null | WriteoffRow>(null);
+
+const detailItemColumns = [
+  { title: '商品', dataIndex: 'materialName' },
+  { title: '规格', dataIndex: 'spec', width: 130 },
+  { title: '消耗类型', dataIndex: 'itemType', width: 110 },
+  { title: '核销数量', dataIndex: 'qty', width: 110 },
+];
+
+async function viewDetail(record: WriteoffRow) {
+  detailOpen.value = true;
+  detailLoading.value = true;
+  detail.value = null;
+  detailRow.value = record;
+  try {
+    detail.value = await getWriteoffDetailApi(record.id);
+  } finally {
+    detailLoading.value = false;
+  }
+}
 
 async function loadRecords() {
   recordLoading.value = true;
@@ -168,14 +263,42 @@ function formatTime(value?: string) {
 }
 
 onMounted(async () => {
-  await loadPackages();
+  const route = useRoute();
+  await Promise.all([loadPackages(), loadStaff()]);
   loadRecords();
+  const presetPackageId = Number(route.query.packageId);
+  presetAppointmentId.value = Number(route.query.appointmentId) || undefined;
+  if (presetPackageId && packages.value.some((p) => p.id === presetPackageId)) {
+    openWriteoff();
+    currentPackageId.value = presetPackageId;
+    await onPackageChange();
+    const presetBeautician = String(route.query.beautician ?? '');
+    if (presetBeautician && staffOptions.value.some((s) => s.value === presetBeautician)) {
+      beautician.value = presetBeautician;
+    }
+  }
 });
 </script>
 
 <template>
   <Page title="核销管理" description="选择套餐核销，固定消耗商品自动扣减，可选商品可勾选并调整数量">
-    <a-card title="套餐核销" :bordered="false" class="mb-4">
+    <template #extra>
+      <a-button type="primary" @click="openManualWriteoff">新建核销</a-button>
+    </template>
+
+    <a-modal
+      v-model:open="modalOpen"
+      title="新建核销"
+      width="1080px"
+      :mask-closable="false"
+    >
+      <a-alert
+        v-if="presetAppointmentId"
+        class="mb-3"
+        type="info"
+        show-icon
+        message="本次核销由预约单发起，核销成功后会自动回写预约记录"
+      />
       <a-form layout="inline" class="mb-3">
         <a-form-item label="选择套餐" required>
           <a-select
@@ -193,21 +316,18 @@ onMounted(async () => {
             @change="onPackageChange"
           />
         </a-form-item>
-        <a-form-item label="美容师">
-          <a-input v-model:value="beautician" placeholder="填服务美容师姓名" style="width: 160px" />
+        <a-form-item label="美容师" required>
+          <a-select
+            v-model:value="beautician"
+            show-search
+            allow-clear
+            placeholder="请选择本店美容师"
+            style="width: 160px"
+            :options="staffOptions"
+          />
         </a-form-item>
         <a-form-item label="备注">
           <a-input v-model:value="remark" placeholder="选填，如客户姓名/单号" style="width: 200px" />
-        </a-form-item>
-        <a-form-item>
-          <a-button
-            type="primary"
-            :disabled="!currentPackageId"
-            :loading="submitting"
-            @click="confirmWriteoff"
-          >
-            确认核销
-          </a-button>
         </a-form-item>
       </a-form>
 
@@ -263,9 +383,31 @@ onMounted(async () => {
               </a-button>
             </div>
           </template>
+          <template v-else-if="column.dataIndex === 'stock'">
+            <span
+              :class="
+                record.qty > record.stock ? 'text-red-500 font-medium' : 'text-gray-600'
+              "
+            >
+              {{ record.stock }}
+            </span>
+            <span class="ml-1 text-xs text-gray-400">{{ record.unit || '' }}</span>
+          </template>
         </template>
       </a-table>
-    </a-card>
+
+      <template #footer>
+        <a-button @click="modalOpen = false">取消</a-button>
+        <a-button
+          type="primary"
+          :disabled="!currentPackageId"
+          :loading="submitting"
+          @click="confirmWriteoff"
+        >
+          确认核销
+        </a-button>
+      </template>
+    </a-modal>
 
     <a-card title="核销记录" :bordered="false">
       <a-form layout="inline" class="mb-3">
@@ -308,9 +450,74 @@ onMounted(async () => {
           <template v-else-if="column.dataIndex === 'createdAt'">
             {{ formatTime(record.createdAt) }}
           </template>
+          <template v-else-if="column.dataIndex === 'action'">
+            <a-button type="link" size="small" @click="viewDetail(record)">查看</a-button>
+          </template>
         </template>
       </a-table>
     </a-card>
+
+    <a-drawer
+      v-model:open="detailOpen"
+      title="核销详情"
+      width="720"
+      destroy-on-close
+    >
+      <a-spin :spinning="detailLoading">
+        <template v-if="detail">
+          <a-descriptions :column="2" size="small" bordered>
+            <a-descriptions-item label="核销单号" :span="2">
+              {{ detail.writeoff.writeoffNo }}
+            </a-descriptions-item>
+            <a-descriptions-item label="套餐">
+              {{ detail.writeoff.packageName }}
+            </a-descriptions-item>
+            <a-descriptions-item label="美容师">
+              {{ detail.writeoff.beautician || '—' }}
+            </a-descriptions-item>
+            <a-descriptions-item label="门店">
+              {{ detailRow?.storeName || '—' }}
+            </a-descriptions-item>
+            <a-descriptions-item label="核销时间">
+              {{ formatTime(detail.writeoff.createdAt ?? detailRow?.createdAt) }}
+            </a-descriptions-item>
+            <a-descriptions-item label="套餐金额">
+              ¥{{ Number(detail.writeoff.packagePrice ?? 0).toFixed(2) }}
+            </a-descriptions-item>
+            <a-descriptions-item label="扣减总量">
+              {{ Number(detailRow?.totalQty ?? 0) }}
+            </a-descriptions-item>
+            <a-descriptions-item label="备注" :span="2">
+              {{ detail.writeoff.remark || '—' }}
+            </a-descriptions-item>
+          </a-descriptions>
+
+          <div class="mt-4 mb-2 font-medium">核销商品明细</div>
+          <a-table
+            :columns="detailItemColumns"
+            :data-source="detail.items"
+            row-key="materialId"
+            size="small"
+            :pagination="false"
+          >
+            <template #bodyCell="{ column, record }">
+              <template v-if="column.dataIndex === 'itemType'">
+                <a-tag :color="record.itemType === 'FIXED' ? 'blue' : 'orange'">
+                  {{ record.itemType === 'FIXED' ? '固定消耗' : '可选' }}
+                </a-tag>
+              </template>
+              <template v-else-if="column.dataIndex === 'spec'">
+                {{ record.spec || '—' }}
+              </template>
+              <template v-else-if="column.dataIndex === 'qty'">
+                {{ Number(record.qty) }}
+                <span class="ml-1 text-xs text-gray-400">{{ record.unit || '' }}</span>
+              </template>
+            </template>
+          </a-table>
+        </template>
+      </a-spin>
+    </a-drawer>
   </Page>
 </template>
 

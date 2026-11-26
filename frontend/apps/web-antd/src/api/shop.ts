@@ -137,3 +137,22 @@ export interface StockItem {
 export function getStockPageApi(params: Record<string, any>) {
   return requestClient.get<PageResult<StockItem>>('/stock/page', { params });
 }
+
+export interface StockFlowItem {
+  id: number;
+  storeId: number;
+  storeName?: string;
+  materialId: number;
+  materialName?: string;
+  spec?: string;
+  unit?: string;
+  flowType: 'SALE_IN' | 'WRITE_OFF';
+  qty: number | string;
+  requestNo?: string;
+  relateNo?: string;
+  createdAt?: string;
+}
+
+export function getStockFlowPageApi(params: Record<string, any>) {
+  return requestClient.get<PageResult<StockFlowItem>>('/stock/flow/page', { params });
+}

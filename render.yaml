@@ -1,0 +1,28 @@
+# Render Blueprint：后端 Java 服务（免费实例，512MB）
+# 数据库使用 TiDB Cloud 免费实例（MySQL 协议兼容），连接信息在 Render 控制台填写
+services:
+  - type: web
+    name: fangu-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    autoDeploy: true
+    envVars:
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_PORT
+        value: "4000"
+      - key: MYSQL_DB
+        value: fangu
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_SSL_MODE
+        value: REQUIRED
+      - key: UPLOAD_DIR
+        value: /tmp/uploads
+      - key: JAVA_OPTS
+        value: "-Xms96m -Xmx280m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -Dfile.encoding=UTF-8"

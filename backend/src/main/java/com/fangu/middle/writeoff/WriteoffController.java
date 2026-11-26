@@ -24,14 +24,16 @@ public class WriteoffController {
 
     private final WriteoffService writeoffService;
 
-    @SaCheckRole(value = {"FRANCHISEE_ADMIN", "STORE_OP"}, mode = SaMode.OR)
+    @SaCheckRole(value = {"HQ_ADMIN", "HQ_OPS", "HQ_FIN", "FRANCHISEE_ADMIN", "STORE_OP"},
+            mode = SaMode.OR)
     @DataScope
     @GetMapping("/page")
     public R<PageResult<WriteoffVO>> page(WriteoffQuery query) {
         return R.ok(writeoffService.page(query.getPageNum(), query.getPageSize(), query.getPackageName()));
     }
 
-    @SaCheckRole(value = {"FRANCHISEE_ADMIN", "STORE_OP"}, mode = SaMode.OR)
+    @SaCheckRole(value = {"HQ_ADMIN", "HQ_OPS", "HQ_FIN", "FRANCHISEE_ADMIN", "STORE_OP"},
+            mode = SaMode.OR)
     @DataScope
     @GetMapping("/{id}")
     public R<WriteoffDetailVO> detail(@PathVariable Long id) {

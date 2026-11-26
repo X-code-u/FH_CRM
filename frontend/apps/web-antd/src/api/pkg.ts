@@ -95,7 +95,27 @@ export function getWriteoffPageApi(params: Record<string, any>) {
   return requestClient.get<PageResult<WriteoffRow>>('/writeoff/page', { params });
 }
 
+export interface WriteoffItemRow {
+  materialId: number;
+  materialCode?: string;
+  materialName?: string;
+  spec?: string;
+  unit?: string;
+  qty: number | string;
+  itemType?: string;
+}
+
+export interface WriteoffDetail {
+  writeoff: WriteoffRow;
+  items: WriteoffItemRow[];
+}
+
+export function getWriteoffDetailApi(id: number) {
+  return requestClient.get<WriteoffDetail>(`/writeoff/${id}`);
+}
+
 export function createWriteoffApi(data: {
+  appointmentId?: number;
   packageId: number;
   requestNo: string;
   beautician?: string;

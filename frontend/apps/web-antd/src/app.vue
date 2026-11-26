@@ -37,3 +37,22 @@ const tokenTheme = computed(() => {
     </App>
   </ConfigProvider>
 </template>
+
+<style>
+/* 列表页筛选区与表格之间留出间距，避免连在一起 */
+.ant-form-inline {
+  margin-bottom: 20px !important;
+}
+
+/* 表格单元格上下留白，行与行之间更舒展 */
+.ant-table-wrapper .ant-table-tbody > tr > td {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+/* 弹窗内的紧凑表格保持原密度 */
+.ant-modal .ant-table-small .ant-table-tbody > tr > td {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+</style>

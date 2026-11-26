@@ -40,33 +40,56 @@ import java.util.Set;
 public class DataScopeInterceptor implements InnerInterceptor {
 
     /** FRANCHISEE 范围：表 -> 归属列 */
-    private static final Map<String, String> FRANCHISEE_COLUMN = Map.of(
-            "franchisee", "id",
-            "store", "franchisee_id",
-            "sale_order", "franchisee_id_snapshot",
-            "store_package", "franchisee_id",
-            "store_package_item", "franchisee_id",
-            "store_writeoff", "franchisee_id",
-            "store_writeoff_item", "franchisee_id"
+    private static final Map<String, String> FRANCHISEE_COLUMN = Map.ofEntries(
+            Map.entry("franchisee", "id"),
+            Map.entry("store", "franchisee_id"),
+            Map.entry("sale_order", "franchisee_id_snapshot"),
+            Map.entry("store_package", "franchisee_id"),
+            Map.entry("store_package_item", "franchisee_id"),
+            Map.entry("store_writeoff", "franchisee_id"),
+            Map.entry("store_writeoff_item", "franchisee_id"),
+            Map.entry("store_staff", "franchisee_id"),
+            Map.entry("store_reimbursement", "franchisee_id"),
+            Map.entry("store_reimbursement_voucher", "franchisee_id"),
+            Map.entry("member", "franchisee_id"),
+            Map.entry("member_card", "franchisee_id"),
+            Map.entry("member_card_flow", "franchisee_id"),
+            Map.entry("card_refund", "franchisee_id"),
+            Map.entry("appointment", "franchisee_id"),
+            Map.entry("store_room", "franchisee_id"),
+            Map.entry("store_staff_schedule", "franchisee_id"),
+            Map.entry("store_business_hour", "franchisee_id")
     );
 
     /** STORE 范围：表 -> 归属列 */
-    private static final Map<String, String> STORE_COLUMN = Map.of(
-            "store", "id",
-            "sale_order", "store_id",
-            "store_stock", "store_id",
-            "stock_flow", "store_id",
-            "store_package", "store_id",
-            "store_package_item", "store_id",
-            "store_writeoff", "store_id",
-            "store_writeoff_item", "store_id"
+    private static final Map<String, String> STORE_COLUMN = Map.ofEntries(
+            Map.entry("store", "id"),
+            Map.entry("sale_order", "store_id"),
+            Map.entry("store_stock", "store_id"),
+            Map.entry("stock_flow", "store_id"),
+            Map.entry("store_package", "store_id"),
+            Map.entry("store_package_item", "store_id"),
+            Map.entry("store_writeoff", "store_id"),
+            Map.entry("store_writeoff_item", "store_id"),
+            Map.entry("store_staff", "store_id"),
+            Map.entry("store_reimbursement", "store_id"),
+            Map.entry("store_reimbursement_voucher", "store_id"),
+            Map.entry("member", "store_id"),
+            Map.entry("member_card", "store_id"),
+            Map.entry("member_card_flow", "store_id"),
+            Map.entry("card_refund", "store_id"),
+            Map.entry("appointment", "store_id"),
+            Map.entry("store_room", "store_id"),
+            Map.entry("store_staff_schedule", "store_id"),
+            Map.entry("store_business_hour", "store_id")
     );
 
     /**
      * 范围内账号可只读访问的字典/明细表：
      * material 为公共商品字典；sale_order_item 无归属列，访问前必须先通过订单头的归属校验。
      */
-    private static final Set<String> READABLE_DICT = Set.of("franchise_level", "material", "sale_order_item");
+    private static final Set<String> READABLE_DICT = Set.of(
+            "franchise_level", "material", "sale_order_item", "card_product");
 
     @Override
     public void beforeQuery(Executor executor, MappedStatement ms, Object parameter,

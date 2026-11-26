@@ -2,6 +2,7 @@ package com.fangu.middle.writeoff;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fangu.middle.appointment.AppointmentService;
 import com.fangu.middle.auth.AuthService;
 import com.fangu.middle.common.BizException;
 import com.fangu.middle.common.PageResult;
@@ -36,6 +37,7 @@ public class WriteoffService {
     private final PackageService packageService;
     private final StockService stockService;
     private final AuthService authService;
+    private final AppointmentService appointmentService;
 
     public PageResult<WriteoffVO> page(long pageNum, long pageSize, String packageName) {
         return PageResult.of(queryMapper.selectPage(
@@ -121,6 +123,10 @@ public class WriteoffService {
             record.setWriteoffId(writeoff.getId());
             itemMapper.insert(record);
         }
+        // 由预约「去核销」发起时回写预约单，建立核销关联
+        if (req.getAppointmentId() != null) {
+            appointmentService.linkWriteoff(req.getAppointmentId(), writeoff.getId(), pkg.getStoreId());
+        }
         return writeoff.getId();
     }
 
@@ -143,6 +149,8 @@ public class WriteoffService {
     @Data
     public static class WriteoffReq {
         private Long packageId;
+        /** 预约单 ID：由预约「去核销」发起时传入，核销成功后回写 */
+        private Long appointmentId;
         private String requestNo;
         private String beautician;
         private String remark;

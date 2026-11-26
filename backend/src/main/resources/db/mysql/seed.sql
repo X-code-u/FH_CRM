@@ -66,3 +66,39 @@ INSERT IGNORE INTO material_level_price (material_id, level_code, sale_price) VA
   (6, 'GOLD', 118.00),
   (7, 'GOLD', 118.00),
   (8, 'GOLD', 18.00);
+
+-- 门店人员：初始店长 + 美容师 A/B/C/D（演示门店 S0002）
+INSERT IGNORE INTO store_staff (id, store_id, franchisee_id, staff_name, role_type, phone, status) VALUES
+  (1, 2, 1, '店长',    'MANAGER',    '13900000001', 'ENABLED'),
+  (2, 2, 1, '美容师A', 'BEAUTICIAN', '13900000002', 'ENABLED'),
+  (3, 2, 1, '美容师B', 'BEAUTICIAN', '13900000003', 'ENABLED'),
+  (4, 2, 1, '美容师C', 'BEAUTICIAN', '13900000004', 'ENABLED'),
+  (5, 2, 1, '美容师D', 'BEAUTICIAN', '13900000005', 'ENABLED');
+
+-- 卡项目录（总部统一定价，门店开卡时选择）
+INSERT IGNORE INTO card_product (id, product_code, product_name, card_type, face_price, base_amount, gift_amount,
+                                 total_times, gift_times, valid_months, commission_rate, service_commission_rate, status, remark) VALUES
+  (1, 'CP0001', '深层补水次卡（10次）', 'TIMES',       1980.00,    0.00,   0.00, 10, 2, 12, 5.00,  8.00, 'ENABLED', '含 2 次赠送，赠送次数优先扣减'),
+  (2, 'CP0002', '储值卡 5000',          'SAVED_VALUE', 5000.00, 5000.00, 500.00,  0, 0, 12, 3.00,  5.00, 'ENABLED', '充 5000 送 500'),
+  (3, 'CP0003', '精油 SPA 疗程卡（6次）','TIMES',       2680.00,    0.00,   0.00,  6, 0, 12, 5.00, 10.00, 'ENABLED', '仅限开卡门店使用');
+
+-- ---------- 预约排班演示数据（门店 S0002） ----------
+
+-- 营业时间：周一至周日 09:00-21:00
+INSERT IGNORE INTO store_business_hour (store_id, franchisee_id, weekday, open_time, close_time, closed) VALUES
+  (2, 1, 1, '09:00:00', '21:00:00', 0),
+  (2, 1, 2, '09:00:00', '21:00:00', 0),
+  (2, 1, 3, '09:00:00', '21:00:00', 0),
+  (2, 1, 4, '09:00:00', '21:00:00', 0),
+  (2, 1, 5, '09:00:00', '21:00:00', 0),
+  (2, 1, 6, '09:00:00', '21:00:00', 0),
+  (2, 1, 7, '09:00:00', '21:00:00', 0);
+
+-- 房间/床位
+INSERT IGNORE INTO store_room (store_id, franchisee_id, room_name, room_type, status, sort_no) VALUES
+  (2, 1, '房间1', 'ROOM', 'ENABLED', 10),
+  (2, 1, '房间2', 'ROOM', 'ENABLED', 20);
+
+-- 演示套餐（固定 id，避免重启重复插入）
+INSERT IGNORE INTO store_package (id, store_id, franchisee_id, package_name, duration_minutes, price, status, remark) VALUES
+  (1, 2, 1, '精油舒缓SPA', 90, 298.00, 'ENABLED', '预约演示套餐');
